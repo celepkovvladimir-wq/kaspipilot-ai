@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaspiPilot AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:#f5f6fa;font-family:Arial,sans-serif}
+header{padding:22px;background:#191e2b;border-bottom:1px solid #303849}
+.logo{font-size:24px;font-weight:bold;color:#ffcc45}
+.logo span{color:white}
+header p{color:#9ba5b8;margin-bottom:0;font-size:13px}
+.container{padding:22px;max-width:1100px;margin:auto}
+h2{font-size:23px}
+.subtitle{color:#9ba5b8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.card{background:#1b2231;border:1px solid #303849;border-radius:13px;padding:18px}
+.card small{color:#aab3c2}
+.number{font-size:27px;font-weight:bold;margin-top:12px}
+.section{margin-top:28px}
+button{background:#ffcc45;color:#171717;border:0;border-radius:9px;padding:12px 17px;font-weight:bold;cursor:pointer}
+button:hover{opacity:.9}
+input{background:#111725;color:white;border:1px solid #39445a;border-radius:8px;padding:12px;width:100%;margin:7px 0}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:13px 8px;border-bottom:1px solid #303849;font-size:13px}
+th{color:#aab3c2}
+.empty{color:#9ba5b8;padding:20px 0}
+.ai{border:1px solid #67552c;background:#28251c}
+.ai h3{color:#ffcc45}
+footer{text-align:center;color:#788397;padding:35px;font-size:12px}
+@media(max-width:600px){
+.container{padding:15px}
+.stats{grid-template-columns:1fr}
+.number{font-size:24px}
+table{font-size:12px}
+th,td{padding:10px 5px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">Kaspi<span>Pilot</span> AI</div>
+ <p>Умная платформа для продавцов Kaspi</p>
+</header>
+
+<main class="container">
+ <h2>Панель управления</h2>
+ <p class="subtitle">Добро пожаловать в KaspiPilot AI!</p>
+
+ <div class="stats">
+  <div class="card">
+   <small>Всего товаров</small>
+   <div class="number" id="total">0</div>
+  </div>
+  <div class="card">
+   <small>Активные товары</small>
+   <div class="number" id="active">0</div>
+  </div>
+  <div class="card">
+   <small>AI-помощник</small>
+   <div class="number">Готов</div>
+  </div>
+ </div>
+
+ <section class="section card">
+  <h3>Мои товары</h3>
+  <p class="subtitle">Добавляй товары в свой каталог.</p>
+  <input id="productName" placeholder="Название товара">
+  <input id="productPrice" type="number" placeholder="Цена в тенге">
+  <button onclick="addProduct()">+ Добавить товар</button>
+
+  <table>
+   <thead>
+    <tr><th>Товар</th><th>Цена</th><th>Действие</th></tr>
+   </thead>
+   <tbody id="products">
+    <tr><td colspan="3" class="empty">Пока товаров нет</td></tr>
+   </tbody>
+  </table>
+ </section>
+
+ <section class="section card ai">
+  <h3>✦ KaspiPilot AI</h3>
+  <p>Твой будущий интеллектуальный помощник для работы с товарами.</p>
+  <p class="subtitle">Здесь мы добавим анализ карточек, улучшение описаний и рекомендации по продажам.</p>
+  <button onclick="alert('AI-помощник подключим на следующем этапе!')">О помощнике</button>
+ </section>
+</main>
+
+<footer>KaspiPilot AI © 2026</footer>
+
+<script>
+let products=JSON.parse(localStorage.getItem('kp_products')||'[]');
+
+function render(){
+ document.getElementById('total').textContent=products.length;
+ document.getElementById('active').textContent=products.length;
+ const list=document.getElementById('products');
+ if(!products.length){
+  list.innerHTML='<tr><td colspan="3" class="empty">Пока товаров нет</td></tr>';
+  return;
+ }
+ list.innerHTML='';
+ products.forEach((p,i)=>{
+  const tr=document.createElement('tr');
+  const name=document.createElement('td');
+  name.textContent=p.name;
+  const price=document.createElement('td');
+  price.textContent=Number(p.price).toLocaleString('ru-RU')+' ₸';
+  const action=document.createElement('td');
+  const btn=document.createElement('button');
+  btn.textContent='Удалить';
+  btn.onclick=()=>removeProduct(i);
+  action.appendChild(btn);
+  tr.append(name,price,action);
+  list.appendChild(tr);
+ });
+}
+
+function addProduct(){
+ const name=document.getElementById('productName').value.trim();
+ const price=document.getElementById('productPrice').value;
+ if(!name||!price||Number(price)<=0){
+  alert('Введи название и правильную цену товара');
+  return;
+ }
+ products.push({name,price});
+ localStorage.setItem('kp_products',JSON.stringify(products));
+ document.getElementById('productName').value='';
+ document.getElementById('productPrice').value='';
+ render();
+}
+
+function removeProduct(i){
+ products.splice(i,1);
+ localStorage.setItem('kp_products',JSON.stringify(products));
+ render();
+}
+render();
+</script>
+</body>
+</html>
